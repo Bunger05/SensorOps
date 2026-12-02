@@ -25,7 +25,7 @@ jobs:
 
       - name: Test health endpoint
         run: |
-          curl --fail --retry 10 --retry-connrefused \
+          curl --fail --retry 10 --retry-all-errors --max-time 5 \
             --retry-delay 2 http://localhost:5000/health
 
       - name: Test sensor data endpoint
@@ -34,6 +34,10 @@ jobs:
             -H "Content-Type: application/json" \
             -d '{"temperature":25}'
           curl --fail http://localhost:5000/data
+
+      - name: Print container logs on failure
+        if: failure()
+        run: docker logs sensorops
 
       - name: Cleanup
         if: always()
