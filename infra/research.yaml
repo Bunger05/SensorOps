@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: research
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: sensorops-quota
+  namespace: research
+spec:
+  hard:
+    requests.cpu: "2"
+    requests.memory: 1Gi
+    limits.cpu: "4"
+    limits.memory: 2Gi
+    pods: "10"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sensorops-developer
+  namespace: research
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""]
+  resources: ["pods/log"]
+  verbs: ["get"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "deployments/scale"]
+  verbs: ["get", "list", "watch", "create", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sensorops-developer
+  namespace: research
+subjects:
+- kind: Group
+  name: sensorops-research
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: sensorops-developer
+  apiGroup: rbac.authorization.k8s.io
